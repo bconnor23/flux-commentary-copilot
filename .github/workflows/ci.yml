@@ -1,0 +1,20 @@
+name: Tests and demo smoke check
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -e '.[dev]'
+      - run: pytest -q
+      - run: flux sample --output /tmp/flux-sample
+      - run: flux analyze '/tmp/flux-sample/Synthetic industrial P&L.xlsx' --current 2026-10 --prior 2026-09 --output /tmp/flux-output
